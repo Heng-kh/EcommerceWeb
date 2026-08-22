@@ -1,0 +1,47 @@
+export const blogPosts = [
+  {
+    slug: "how-to-pick-running-shoes",
+    title: "How to Pick Running Shoes That Actually Fit",
+    excerpt: "Cushion, drop, and daily mileage matter more than hype. Here is a quick guide before you buy.",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=88",
+    author: "Mason Clark",
+    date: "Jun 12, 2026",
+    readTime: "5 min read",
+    category: "Guides",
+    body: [
+      "Start with the surface you run on most. Road shoes need more cushion; track sessions can go lighter.",
+      "Check toe room with your running socks on. A thumb-width at the front prevents bruised nails on long runs.",
+      "Replace pairs every 400–500 miles, or when the midsole feels flat and your knees notice it first.",
+    ],
+  },
+  {
+    slug: "sneaker-care-routine",
+    title: "A Simple Sneaker Care Routine for Daily Wear",
+    excerpt: "Keep canvas and leather pairs looking sharp with a ten-minute weekly reset.",
+    image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=1200&q=88",
+    author: "Nora Wells",
+    date: "Jun 3, 2026",
+    readTime: "4 min read",
+    category: "Care",
+    body: [
+      "Brush off dry dirt before it grinds into the upper. A soft brush works on mesh and canvas.",
+      "Spot-clean with mild soap and cold water. Skip the washing machine for glued soles.",
+      "Stuff shoes with paper while they dry to keep shape, then store them out of direct sun.",
+    ],
+  },
+  {
+    slug: "street-style-sneaker-trends",
+    title: "Street Style Sneaker Trends This Season",
+    excerpt: "Clean neutrals, bold soles, and retro runners are dominating city outfits right now.",
+    image: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=1200&q=88",
+    author: "Ethan Grant",
+    date: "May 22, 2026",
+    readTime: "6 min read",
+    category: "Style",
+    body: [
+      "Low-profile white sneakers still anchor most outfits, but textured uppers add interest without loud logos.",
+      "Color-block soles are an easy way to refresh a minimal wardrobe—pair them with tapered denim or cargos.",
+      "Retro runners bridge gym and street: look for suede overlays and gum soles for an elevated casual look.",
+    ],
+  },
+];

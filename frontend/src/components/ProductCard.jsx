@@ -1,0 +1,38 @@
+import { Link } from "react-router-dom";
+import { Heart, Search, ShoppingBag } from "lucide-react";
+import { useStore } from "../context/StoreContext";
+
+export default function ProductCard({ product, compact = false }) {
+  const { addToCart, toggleWishlist, wishlist } = useStore();
+  const saved = wishlist.includes(product.id);
+
+  return (
+    <article className={`product-card ${compact ? "compact" : ""}`}>
+      <div className="product-media">
+        {product.badge && <span className="product-badge">{product.badge}</span>}
+        <Link to={`/product/${product.slug}`}>
+          <img src={product.image} alt={product.name} />
+        </Link>
+        <div className="product-actions">
+          <button aria-label={`Add ${product.name} to cart`} onClick={() => addToCart(product)}>
+            <ShoppingBag size={22} />
+          </button>
+          <Link to={`/product/${product.slug}`} aria-label={`View ${product.name}`}>
+            <Search size={23} />
+          </Link>
+          <button
+            aria-label={`Save ${product.name}`}
+            className={saved ? "active" : ""}
+            onClick={() => toggleWishlist(product.id)}
+          >
+            <Heart size={23} fill={saved ? "currentColor" : "none"} />
+          </button>
+        </div>
+      </div>
+      <Link to={`/product/${product.slug}`}>
+        <h3>{product.name}</h3>
+        <p>${product.price.toFixed(2)}</p>
+      </Link>
+    </article>
+  );
+}
