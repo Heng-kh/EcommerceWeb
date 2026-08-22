@@ -14,7 +14,7 @@ Open: `http://127.0.0.1:5174`
 
 ## Login
 
-- Email: `admin@kwalks.shop`
+- Email: `admin@steavkicks.shop`
 - Password: `admin12345`
 
 ## Features

@@ -23,7 +23,7 @@ API base URL: `http://127.0.0.1:8000/api`
 
 Default admin login:
 
-- Email: `admin@kwalks.shop`
+- Email: `admin@steavkicks.shop`
 - Password: `admin12345`
 
 ## API Surface
