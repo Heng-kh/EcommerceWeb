@@ -85,44 +85,23 @@ export const products = [
   },
 ];
 
-export const heroSlides = [
-  {
-    eyebrow: "Special Offer",
-    title: "Shoes Collection",
-    subtitle: "Up to 30% off first order",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=2200&q=90",
-  },
-  {
-    eyebrow: "New Season",
-    title: "Street Sneakers",
-    subtitle: "Fresh pairs for every city route",
-    image: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=2200&q=90",
-  },
-  {
-    eyebrow: "Run Light",
-    title: "Sport Essentials",
-    subtitle: "Performance comfort, everyday style",
-    image: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=2200&q=90",
-  },
-];
-
 export const testimonials = [
   {
-    name: "Mason Clark",
+    name: "Justin Vichai",
     role: "Road runner",
-    quote: "The shop feels clean and fast. I can compare pairs quickly and the cart experience is exactly where I expect it.",
+    quote: "Steav mg ha",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
   },
   {
-    name: "Nora Wells",
+    name: "Jessica Chomara",
     role: "Stylist",
-    quote: "The product cards keep the focus on the shoes. It has that minimal boutique look without feeling empty.",
+    quote: "Sbek jerng loy, Peak hz ke mok venh",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80",
   },
   {
-    name: "Ethan Grant",
+    name: "Ka Trit",
     role: "Daily commuter",
-    quote: "Filtering and adding sizes later will be simple from this base. It already feels like a real ecommerce front.",
+    quote: "SCAM DON'T BUY THIS SHOES!!!!.",
     avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80",
   },
 ];

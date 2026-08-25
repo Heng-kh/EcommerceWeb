@@ -34,6 +34,7 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:pending,processing,shipped,delivered,cancelled'],
+            'tracking_number' => ['nullable', 'string', 'max:100'],
         ]);
 
         $order->update($validated);

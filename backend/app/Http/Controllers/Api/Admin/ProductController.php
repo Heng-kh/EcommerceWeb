@@ -23,6 +23,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'price' => ['required', 'integer', 'min:1'],
+            'sale_price' => ['nullable', 'integer', 'min:1'],
+            'sale_end_date' => ['nullable', 'date'],
             'category' => ['required', 'string', 'max:60'],
             'image' => ['required', 'url'],
             'badge' => ['nullable', 'string', 'max:30'],
@@ -57,6 +59,8 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'price' => ['sometimes', 'required', 'integer', 'min:1'],
+            'sale_price' => ['nullable', 'integer', 'min:1'],
+            'sale_end_date' => ['nullable', 'date'],
             'category' => ['sometimes', 'required', 'string', 'max:60'],
             'image' => ['sometimes', 'required', 'url'],
             'badge' => ['nullable', 'string', 'max:30'],

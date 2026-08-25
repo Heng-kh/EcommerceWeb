@@ -8,6 +8,9 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   server: {
+    watch: {
+      usePolling: true,
+    },
     fs: {
       allow: [rootDir, path.resolve(rootDir, "..")],
       strict: false,

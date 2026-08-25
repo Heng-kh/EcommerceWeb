@@ -8,6 +8,10 @@ import {
   Plus,
   ShoppingBag,
   UserRound,
+  Tag,
+  Folder,
+  Users,
+  Star,
 } from "lucide-react";
 import { NavLink, Outlet, Navigate } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
@@ -20,7 +24,12 @@ const navSections = [
       { to: "/orders", label: "Orders", shortLabel: "Orders", icon: ShoppingBag },
       { to: "/products", label: "Products", shortLabel: "Catalog", icon: Package },
       { to: "/products/new", label: "Add Shoe", shortLabel: "Add", icon: Plus },
+      { to: "/brands", label: "Brands", shortLabel: "Brands", icon: Tag },
+      { to: "/categories", label: "Categories", shortLabel: "Categories", icon: Folder },
       { to: "/media", label: "Banners & Media", shortLabel: "Media", icon: Image },
+      { to: "/customers", label: "Customers", shortLabel: "Customers", icon: Users },
+      { to: "/reviews", label: "Reviews", shortLabel: "Reviews", icon: Star },
+      { to: "/coupons", label: "Coupons", shortLabel: "Coupons", icon: Tag },
     ],
   },
 ];

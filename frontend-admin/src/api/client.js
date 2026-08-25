@@ -157,3 +157,84 @@ export async function updateSiteMediaMeta(token, key, data) {
   const payload = await parseResponse(response);
   return payload.data;
 }
+
+// ── Brands ──
+export async function fetchBrands(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/brands`, { headers: authHeaders(token, false) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function createBrand(token, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/brands`, { method: "POST", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function updateBrand(token, id, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/brands/${id}`, { method: "PUT", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function deleteBrand(token, id) {
+  return parseResponse(await fetch(`${API_BASE_URL}/admin/brands/${id}`, { method: "DELETE", headers: authHeaders(token, false) }));
+}
+
+// ── Categories ──
+export async function fetchCategories(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/categories`, { headers: authHeaders(token, false) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function createCategory(token, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/categories`, { method: "POST", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function updateCategory(token, id, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/categories/${id}`, { method: "PUT", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function deleteCategory(token, id) {
+  return parseResponse(await fetch(`${API_BASE_URL}/admin/categories/${id}`, { method: "DELETE", headers: authHeaders(token, false) }));
+}
+
+// ── Customers ──
+export async function fetchCustomers(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/customers`, { headers: authHeaders(token, false) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function deleteCustomer(token, id) {
+  return parseResponse(await fetch(`${API_BASE_URL}/admin/customers/${id}`, { method: "DELETE", headers: authHeaders(token, false) }));
+}
+
+// ── Reviews ──
+export async function fetchAdminReviews(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/reviews`, { headers: authHeaders(token, false) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function deleteReview(token, id) {
+  return parseResponse(await fetch(`${API_BASE_URL}/admin/reviews/${id}`, { method: "DELETE", headers: authHeaders(token, false) }));
+}
+
+
+// -- Coupons --
+export async function fetchAdminCoupons(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/coupons`, { headers: authHeaders(token, false) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function createCoupon(token, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/coupons`, { method: "POST", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function updateCoupon(token, id, data) {
+  const response = await fetch(`${API_BASE_URL}/admin/coupons/${id}`, { method: "PUT", headers: authHeaders(token), body: JSON.stringify(data) });
+  const payload = await parseResponse(response);
+  return payload.data;
+}
+export async function deleteCoupon(token, id) {
+  return parseResponse(await fetch(`${API_BASE_URL}/admin/coupons/${id}`, { method: "DELETE", headers: authHeaders(token, false) }));
+}

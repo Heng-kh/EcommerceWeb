@@ -8,6 +8,9 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   server: {
+    watch: {
+      usePolling: true,
+    },
     fs: {
       // Brackets in parent folder names (e.g. [~OTHER~]) break Vite's default path checks.
       allow: [rootDir, path.resolve(rootDir, "..")],

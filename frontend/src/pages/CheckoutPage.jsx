@@ -10,9 +10,10 @@ import {
   ShieldCheck,
   ShoppingBag,
   Truck,
+  Tag,
 } from "lucide-react";
 import { Breadcrumbs } from "../components/PageHero";
-import { checkout, isApiEnabled, syncCart } from "../api/client";
+import { checkout, isApiEnabled, syncCart, validateCoupon } from "../api/client";
 import { useStore } from "../context/StoreContext";
 
 const FREE_SHIPPING_THRESHOLD = 120;
@@ -94,14 +95,49 @@ function OrderSummaryAside({
   subtotal,
   shipping,
   total,
+  discountAmount,
   amountToFreeShipping,
   error,
   action,
+  couponCode,
+  setCouponCode,
+  applyCoupon,
+  couponError,
+  couponSuccess,
+  checkingCoupon,
 }) {
   return (
     <aside className="checkout-panel checkout-summary-card">
       <div className="checkout-panel-head">
         <h2>Order summary</h2>
+      </div>
+
+      <div className="checkout-coupon-section" style={{ padding: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
+        <h3 style={{ fontSize: "0.875rem", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <Tag size={16} /> Promo Code
+        </h3>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <input
+            type="text"
+            placeholder="Enter code"
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+            onKeyDown={(e) => e.key === "Enter" && applyCoupon()}
+            style={{ flex: 1, padding: "0.5rem", border: "1px solid var(--border-color)", borderRadius: "4px" }}
+            disabled={checkingCoupon || couponSuccess}
+          />
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={applyCoupon}
+            disabled={checkingCoupon || !couponCode || couponSuccess}
+            style={{ padding: "0.5rem 1rem", borderRadius: "4px", background: "var(--surface-color)", border: "1px solid var(--border-color)" }}
+          >
+            {checkingCoupon ? "Checking..." : couponSuccess ? "Applied" : "Apply"}
+          </button>
+        </div>
+        {couponError && <p style={{ color: "#dc2626", fontSize: "0.875rem", marginTop: "0.5rem" }}>{couponError}</p>}
+        {couponSuccess && <p style={{ color: "var(--primary-color)", fontSize: "0.875rem", marginTop: "0.5rem" }}>Coupon applied successfully!</p>}
       </div>
 
       {amountToFreeShipping > 0 ? (
@@ -123,6 +159,12 @@ function OrderSummaryAside({
           <span>Subtotal</span>
           <strong>{formatMoney(subtotal)}</strong>
         </div>
+        {discountAmount > 0 && (
+          <div className="checkout-summary-row" style={{ color: "var(--primary-color)" }}>
+            <span>Discount</span>
+            <strong>-{formatMoney(discountAmount)}</strong>
+          </div>
+        )}
         <div className="checkout-summary-row">
           <span>Shipping</span>
           <strong>{shipping === 0 ? "Free" : formatMoney(shipping)}</strong>
@@ -155,18 +197,52 @@ export default function CheckoutPage() {
     address: "",
     city: "",
     zip: "",
+    payment_method: "cod",
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [orderResult, setOrderResult] = useState(null);
 
+  const [couponCode, setCouponCode] = useState("");
+  const [couponData, setCouponData] = useState(null);
+  const [couponError, setCouponError] = useState("");
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
+  const applyCoupon = async () => {
+    if (!couponCode) return;
+    setCheckingCoupon(true);
+    setCouponError("");
+    try {
+      const res = await validateCoupon(couponCode);
+      setCouponData(res.data);
+    } catch (err) {
+      setCouponError(err.message || "Invalid coupon");
+      setCouponData(null);
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
+
   const subtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+    () => cart.reduce((sum, item) => {
+      const price = item.sale_price ?? item.price;
+      return sum + price * item.qty;
+    }, 0),
     [cart]
   );
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-  const total = subtotal + shipping;
-  const amountToFreeShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
+
+  const discountAmount = useMemo(() => {
+    if (!couponData) return 0;
+    if (couponData.type === "percent") {
+      return (subtotal * couponData.value) / 100;
+    }
+    return couponData.value;
+  }, [couponData, subtotal]);
+
+  const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
+  const shipping = subtotalAfterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+  const total = subtotalAfterDiscount + shipping;
+  const amountToFreeShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotalAfterDiscount, 0);
 
   const updateField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -205,6 +281,12 @@ export default function CheckoutPage() {
           token,
           customerName: form.name.trim(),
           customerEmail: form.email.trim(),
+          phone: form.phone.trim() || undefined,
+          address: form.address.trim() || undefined,
+          city: form.city.trim() || undefined,
+          zip: form.zip.trim() || undefined,
+          payment_method: form.payment_method,
+          couponCode: couponData ? couponData.code : undefined,
         });
         setOrderResult(result.order);
       } else {
@@ -348,6 +430,24 @@ export default function CheckoutPage() {
                 </label>
               </div>
 
+              <div className="checkout-payment-section">
+                <h3 style={{ marginBottom: "0.75rem", fontSize: "1rem" }}>Payment Method</h3>
+                <div className="checkout-payment-grid">
+                  {[
+                    { value: "cod", label: "Cash on Delivery", desc: "Pay when you receive" },
+                    { value: "khqr", label: "KHQR", desc: "Scan to pay with local banking apps" },
+                  ].map((method) => (
+                    <label key={method.value} className={`checkout-payment-option${form.payment_method === method.value ? " selected" : ""}`}>
+                      <input type="radio" name="payment_method" value={method.value} checked={form.payment_method === method.value} onChange={updateField("payment_method")} />
+                      <div>
+                        <strong>{method.label}</strong>
+                        <span>{method.desc}</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
               {error && <p className="checkout-error">{error}</p>}
 
               <div className="checkout-step-actions">
@@ -384,6 +484,18 @@ export default function CheckoutPage() {
 
               <div className="checkout-review-block">
                 <div className="checkout-review-head">
+                  <h3>Payment</h3>
+                  <button type="button" className="checkout-edit-link" onClick={() => goToStep(2)}>Edit</button>
+                </div>
+                <p>
+                  <strong>
+                    {{ cod: "Cash on Delivery", khqr: "KHQR" }[form.payment_method] || form.payment_method}
+                  </strong>
+                </p>
+              </div>
+
+              <div className="checkout-review-block">
+                <div className="checkout-review-head">
                   <h3>Items</h3>
                   <button type="button" className="checkout-edit-link" onClick={() => goToStep(1)}>Edit</button>
                 </div>
@@ -412,8 +524,15 @@ export default function CheckoutPage() {
           subtotal={subtotal}
           shipping={shipping}
           total={total}
+          discountAmount={discountAmount}
           amountToFreeShipping={amountToFreeShipping}
           error={step === 3 ? error : ""}
+          couponCode={couponCode}
+          setCouponCode={setCouponCode}
+          applyCoupon={applyCoupon}
+          couponError={couponError}
+          couponSuccess={!!couponData}
+          checkingCoupon={checkingCoupon}
           action={
             step === 1 ? (
               <button type="button" className="solid-cta checkout-place-btn" onClick={() => goToStep(2)}>

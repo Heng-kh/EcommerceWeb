@@ -12,6 +12,18 @@ import {
   uploadProductImage,
   uploadSiteMediaImage,
   updateSiteMediaMeta,
+  fetchBrands,
+  createBrand as createBrandApi,
+  updateBrand as updateBrandApi,
+  deleteBrand as deleteBrandApi,
+  fetchCategories,
+  createCategory as createCategoryApi,
+  updateCategory as updateCategoryApi,
+  deleteCategory as deleteCategoryApi,
+  fetchCustomers,
+  deleteCustomer as deleteCustomerApi,
+  fetchAdminReviews,
+  deleteReview as deleteReviewApi,
 } from "../api/client";
 
 const AdminContext = createContext(null);
@@ -28,6 +40,10 @@ export function AdminProvider({ children }) {
   const [mediaItems, setMediaItems] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -87,14 +103,22 @@ export function AdminProvider({ children }) {
     clearAlerts();
 
     try {
-      const [media, productList, orderList] = await Promise.all([
+      const [media, productList, orderList, brandList, categoryList, customerList, reviewList] = await Promise.all([
         fetchAdminSiteMedia(token),
         fetchAdminProducts(token),
         fetchAdminOrders(token),
+        fetchBrands(token).catch(() => []),
+        fetchCategories(token).catch(() => []),
+        fetchCustomers(token).catch(() => []),
+        fetchAdminReviews(token).catch(() => []),
       ]);
       setMediaItems(media);
       setProducts(productList);
       setOrders(orderList);
+      setBrands(brandList);
+      setCategories(categoryList);
+      setCustomers(customerList);
+      setReviews(reviewList);
     } catch (err) {
       setFailure(err.message || "Failed to load dashboard data.");
     } finally {
@@ -218,6 +242,90 @@ export function AdminProvider({ children }) {
     }
   };
 
+  const addBrand = async (data) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      const created = await createBrandApi(token, data);
+      setBrands((items) => [...items, created]);
+      setSuccess(`Brand "${created.name}" created.`);
+      return created;
+    } catch (err) { setFailure(err.message || "Failed to create brand."); throw err; }
+  };
+
+  const editBrand = async (id, data) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      const updated = await updateBrandApi(token, id, data);
+      setBrands((items) => items.map((i) => (i.id === id ? updated : i)));
+      setSuccess(`Brand "${updated.name}" updated.`);
+      return updated;
+    } catch (err) { setFailure(err.message || "Failed to update brand."); throw err; }
+  };
+
+  const removeBrand = async (id) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      await deleteBrandApi(token, id);
+      setBrands((items) => items.filter((i) => i.id !== id));
+      setSuccess("Brand deleted.");
+    } catch (err) { setFailure(err.message || "Failed to delete brand."); throw err; }
+  };
+
+  const addCategory = async (data) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      const created = await createCategoryApi(token, data);
+      setCategories((items) => [...items, created]);
+      setSuccess(`Category "${created.name}" created.`);
+      return created;
+    } catch (err) { setFailure(err.message || "Failed to create category."); throw err; }
+  };
+
+  const editCategory = async (id, data) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      const updated = await updateCategoryApi(token, id, data);
+      setCategories((items) => items.map((i) => (i.id === id ? updated : i)));
+      setSuccess(`Category "${updated.name}" updated.`);
+      return updated;
+    } catch (err) { setFailure(err.message || "Failed to update category."); throw err; }
+  };
+
+  const removeCategory = async (id) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      await deleteCategoryApi(token, id);
+      setCategories((items) => items.filter((i) => i.id !== id));
+      setSuccess("Category deleted.");
+    } catch (err) { setFailure(err.message || "Failed to delete category."); throw err; }
+  };
+
+  const removeCustomer = async (id) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      await deleteCustomerApi(token, id);
+      setCustomers((items) => items.filter((i) => i.id !== id));
+      setSuccess("Customer deleted.");
+    } catch (err) { setFailure(err.message || "Failed to delete customer."); throw err; }
+  };
+
+  const removeReview = async (id) => {
+    if (!token) return;
+    clearAlerts();
+    try {
+      await deleteReviewApi(token, id);
+      setReviews((items) => items.filter((i) => i.id !== id));
+      setSuccess("Review deleted.");
+    } catch (err) { setFailure(err.message || "Failed to delete review."); throw err; }
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       loadDashboardData();
@@ -233,6 +341,10 @@ export function AdminProvider({ children }) {
       mediaItems,
       products,
       orders,
+      brands,
+      categories,
+      customers,
+      reviews,
       loading,
       message,
       error,
@@ -249,6 +361,14 @@ export function AdminProvider({ children }) {
       saveMediaMeta,
       saveMediaImageUrl,
       uploadProductImageFile,
+      addBrand,
+      editBrand,
+      removeBrand,
+      addCategory,
+      editCategory,
+      removeCategory,
+      removeCustomer,
+      removeReview,
       clearAlerts,
     }),
     [

@@ -11,6 +11,8 @@ const initialForm = {
   description: "",
   stock: "50",
   is_featured: false,
+  sale_price: "",
+  sale_end_date: "",
 };
 
 export default function ProductFormModal({ open, product, saving, onClose, onSubmit, onUploadImage }) {
@@ -32,6 +34,8 @@ export default function ProductFormModal({ open, product, saving, onClose, onSub
         description: product.description || "",
         stock: String(product.stock ?? "50"),
         is_featured: Boolean(product.is_featured),
+        sale_price: product.sale_price ? String(product.sale_price) : "",
+        sale_end_date: product.sale_end_date ? product.sale_end_date.split("T")[0] : "",
       }
     : initialForm;
 
@@ -52,6 +56,8 @@ export default function ProductFormModal({ open, product, saving, onClose, onSub
       description: formData.get("description") || null,
       stock: Number(formData.get("stock")),
       is_featured: formData.get("is_featured") === "on",
+      sale_price: formData.get("sale_price") ? Number(formData.get("sale_price")) : null,
+      sale_end_date: formData.get("sale_end_date") || null,
     });
   };
 
@@ -78,6 +84,16 @@ export default function ProductFormModal({ open, product, saving, onClose, onSub
             <label>
               Price (USD)
               <input name="price" type="number" min="1" defaultValue={form.price} required />
+            </label>
+
+            <label>
+              Sale Price (Optional)
+              <input name="sale_price" type="number" min="1" defaultValue={form.sale_price} />
+            </label>
+
+            <label>
+              Sale End Date (Optional)
+              <input name="sale_end_date" type="date" defaultValue={form.sale_end_date} />
             </label>
 
             <label>

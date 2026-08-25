@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
@@ -11,6 +12,8 @@ class Product extends Model
         'slug',
         'name',
         'price',
+        'sale_price',
+        'sale_end_date',
         'category',
         'image',
         'badge',
@@ -18,6 +21,8 @@ class Product extends Model
         'stock',
         'gallery',
         'is_featured',
+        'brand_id',
+        'category_id',
     ];
 
     protected function casts(): array
@@ -25,7 +30,23 @@ class Product extends Model
         return [
             'gallery' => 'array',
             'is_featured' => 'boolean',
+            'sale_end_date' => 'datetime',
         ];
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function categoryRelation(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     public function cartItems(): HasMany

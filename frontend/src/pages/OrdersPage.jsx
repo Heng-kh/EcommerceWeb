@@ -2,9 +2,23 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useStore } from "../context/StoreContext";
 import { fetchOrders } from "../api/client";
+import PageHero, { Breadcrumbs } from "../components/PageHero";
+
+const STATUS_STEPS = ["pending", "processing", "shipped", "delivered"];
+
+function MiniTracker({ status }) {
+  const idx = STATUS_STEPS.indexOf(status);
+  return (
+    <div className="mini-tracker">
+      {STATUS_STEPS.map((s, i) => (
+        <div key={s} className={`mini-tracker-dot${i <= idx ? " done" : ""}${i === idx ? " active" : ""}`} title={s} />
+      ))}
+    </div>
+  );
+}
 
 export default function OrdersPage() {
-  const { user, getSiteMediaUrl } = useStore();
+  const { user } = useStore();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -38,31 +52,29 @@ export default function OrdersPage() {
   }, [user]);
 
   if (!user) {
-    // If not logged in, they shouldn't be here, but we can redirect to home or show a message
     return <Navigate to="/" replace />;
   }
 
   return (
-    <div className="page orders-page">
-      <div className="container">
-        <header className="page-header">
-          <h1>My Orders</h1>
-          <p>View and track your recent purchases.</p>
-        </header>
+    <>
+      <PageHero eyebrow="Account" title="My Orders" text="View and track your recent purchases." />
+      <section className="section page-section">
+        <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Orders" }]} />
 
         {loading ? (
           <div className="orders-loading">Loading your orders...</div>
         ) : error ? (
           <div className="orders-error">{error}</div>
         ) : orders.length === 0 ? (
-          <div className="orders-empty">
-            <p>You haven't placed any orders yet.</p>
-            <Link to="/shop" className="btn btn-primary">Start Shopping</Link>
+          <div className="empty-page">
+            <h2>No orders yet</h2>
+            <p>Your order history will appear here after checkout.</p>
+            <Link to="/shop" className="solid-cta">Start Shopping</Link>
           </div>
         ) : (
           <div className="orders-list">
             {orders.map((order) => (
-              <div key={order.id} className="order-card">
+              <Link key={order.id} to={`/orders/${order.id}`} className="order-card order-card-link">
                 <div className="order-card-header">
                   <div>
                     <span className="order-label">Order Number</span>
@@ -80,29 +92,15 @@ export default function OrdersPage() {
                     <span className={`order-status status-${order.status}`}>
                       {order.status}
                     </span>
+                    {order.status !== "cancelled" && <MiniTracker status={order.status} />}
                   </div>
                 </div>
-
-                <div className="order-items">
-                  {order.items?.map((item) => (
-                    <div key={item.id} className="order-item">
-                      <div className="order-item-details">
-                        <h4>{item.product_name}</h4>
-                        <p className="order-item-meta">
-                          Qty: {item.qty} &times; ${item.price}
-                        </p>
-                      </div>
-                      <div className="order-item-total">
-                        ${item.qty * item.price}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
+

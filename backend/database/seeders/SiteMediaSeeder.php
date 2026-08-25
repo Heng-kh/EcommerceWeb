@@ -84,6 +84,36 @@ class SiteMediaSeeder extends Seeder
                 'image_url' => '/assets/WomanCollection.jpg',
                 'sort_order' => 2,
             ],
+            [
+                'key' => 'hero_slider_1',
+                'label' => 'Shoes Collection',
+                'subtitle' => 'Up to 30% off first order',
+                'badge' => 'Special Offer',
+                'shop_category' => 'All',
+                'section' => 'hero_slider',
+                'image_url' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=2200&q=90',
+                'sort_order' => 1,
+            ],
+            [
+                'key' => 'hero_slider_2',
+                'label' => 'Street Sneakers',
+                'subtitle' => 'Fresh pairs for every city route',
+                'badge' => 'New Season',
+                'shop_category' => 'Sneakers',
+                'section' => 'hero_slider',
+                'image_url' => 'https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=2200&q=90',
+                'sort_order' => 2,
+            ],
+            [
+                'key' => 'hero_slider_3',
+                'label' => 'Sport Essentials',
+                'subtitle' => 'Performance comfort, everyday style',
+                'badge' => 'Run Light',
+                'shop_category' => 'Sport',
+                'section' => 'hero_slider',
+                'image_url' => 'https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=2200&q=90',
+                'sort_order' => 3,
+            ],
         ];
 
         foreach ($items as $item) {

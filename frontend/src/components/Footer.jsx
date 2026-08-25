@@ -14,7 +14,7 @@ export default function Footer() {
         <Link to="/blog">Blog</Link>
         <Link to="/contact">Contact</Link>
       </div>
-      <p>React storefront with Laravel API backend.</p>
+      <p>Your trust is our priority. </p>
       <Link className="scroll-top" to="/" aria-label="Back to top">
         <ArrowUp size={21} />
       </Link>

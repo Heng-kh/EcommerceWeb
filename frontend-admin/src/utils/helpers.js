@@ -1,4 +1,5 @@
 export const siteMediaSections = {
+  hero_slider: "Hero Slider",
   home_collections: "Home Page Banners",
   featured_collections: "Featured Menu Collections",
   featured_spotlight: "Featured Spotlight Cards",

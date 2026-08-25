@@ -10,6 +10,9 @@ function normalizeProduct(product) {
     badge: product.badge ?? undefined,
     slug: product.slug,
     gallery: Array.isArray(product.gallery) ? product.gallery : undefined,
+    sale_price: product.sale_price ? Number(product.sale_price) : undefined,
+    sale_end_date: product.sale_end_date,
+    stock: product.stock,
   };
 }
 
@@ -71,7 +74,21 @@ export async function syncCart({ token, items }) {
   return response.json();
 }
 
-export async function checkout({ token, customerName, customerEmail }) {
+export async function validateCoupon(code) {
+  if (!API_BASE_URL) return null;
+  const response = await fetch(`${API_BASE_URL}/coupons/validate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ code }),
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || "Invalid coupon");
+  }
+  return response.json();
+}
+
+export async function checkout({ token, customerName, customerEmail, phone, address, city, zip, payment_method, couponCode }) {
   if (!API_BASE_URL) {
     return null;
   }
@@ -83,6 +100,12 @@ export async function checkout({ token, customerName, customerEmail }) {
       token,
       customer_name: customerName,
       customer_email: customerEmail,
+      phone: phone || undefined,
+      address: address || undefined,
+      city: city || undefined,
+      zip: zip || undefined,
+      payment_method: payment_method || "cod",
+      coupon_code: couponCode || undefined,
     }),
   });
 
@@ -177,3 +200,158 @@ export async function fetchOrders(token) {
   const payload = await response.json();
   return payload.data;
 }
+
+export async function fetchOrderDetail(token, orderId) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/orders/${orderId}`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load order (${response.status})`);
+  }
+
+  const payload = await response.json();
+  return payload.data;
+}
+
+export async function fetchWishlist(token) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/wishlist`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load wishlist (${response.status})`);
+  }
+
+  const payload = await response.json();
+  return payload.data;
+}
+
+export async function addToWishlistApi(token, productId) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/wishlist`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ product_id: productId }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to add to wishlist (${response.status})`);
+  }
+
+  return response.json();
+}
+
+export async function removeFromWishlistApi(token, productId) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/wishlist/${productId}`, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to remove from wishlist (${response.status})`);
+  }
+
+  return response.json();
+}
+
+export async function fetchProfile(token) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/me`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load profile (${response.status})`);
+  }
+
+  const payload = await response.json();
+  return payload.data;
+}
+
+export async function updateProfile(token, data) {
+  if (!API_BASE_URL) {
+    throw new Error("API is not configured.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/me`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  return parseAuthResponse(response);
+}
+
+export async function fetchProductReviews(slug) {
+  if (!API_BASE_URL) {
+    return null;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/products/${slug}/reviews`, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load reviews (${response.status})`);
+  }
+
+  return response.json();
+}
+
+export async function submitReview(token, productId, { rating, comment }) {
+  if (!API_BASE_URL) {
+    throw new Error("API is not configured.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/products/${productId}/reviews`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ rating, comment }),
+  });
+
+  return parseAuthResponse(response);
+}
+

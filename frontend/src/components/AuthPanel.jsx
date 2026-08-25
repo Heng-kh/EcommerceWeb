@@ -172,13 +172,37 @@ export default function AuthPanel() {
             <button
               type="button"
               className="auth-continue"
-              style={{ marginBottom: "1rem" }}
+              style={{ marginBottom: "0.5rem" }}
+              onClick={() => {
+                close();
+                navigate("/account");
+              }}
+            >
+              <span>My Account</span>
+              <ArrowRight size={22} strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              className="auth-continue"
+              style={{ marginBottom: "0.5rem", background: "transparent", color: "inherit", border: "1px solid var(--border-color)" }}
               onClick={() => {
                 close();
                 navigate("/orders");
               }}
             >
               <span>My Orders</span>
+              <ArrowRight size={22} strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              className="auth-continue"
+              style={{ marginBottom: "0.5rem", background: "transparent", color: "inherit", border: "1px solid var(--border-color)" }}
+              onClick={() => {
+                close();
+                navigate("/wishlist");
+              }}
+            >
+              <span>My Wishlist</span>
               <ArrowRight size={22} strokeWidth={1.75} />
             </button>
             <button type="button" className="auth-continue" onClick={logout} style={{ background: "transparent", color: "inherit", border: "1px solid var(--border-color)" }}>

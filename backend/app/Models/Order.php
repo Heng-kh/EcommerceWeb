@@ -11,7 +11,13 @@ class Order extends Model
         'order_number',
         'customer_name',
         'customer_email',
+        'phone',
+        'address',
+        'city',
+        'zip',
+        'payment_method',
         'status',
+        'tracking_number',
         'total',
     ];
 

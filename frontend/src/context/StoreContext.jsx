@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { products as localProducts } from "../data/products";
 import { siteMediaDefaults } from "../data/siteMediaDefaults";
-import { fetchProducts, fetchSiteMedia, isApiEnabled } from "../api/client";
+import { fetchProducts, fetchSiteMedia, isApiEnabled, fetchWishlist, addToWishlistApi, removeFromWishlistApi } from "../api/client";
 import { mediaMapFromList, resolveMediaUrl } from "../utils/siteMedia";
 
 const StoreContext = createContext(null);
@@ -18,7 +18,14 @@ export function StoreProvider({ children }) {
     return prefersDark ? "dark" : "light";
   });
   const [cart, setCart] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist] = useState(() => {
+    const saved = localStorage.getItem("steavkicks_wishlist");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [recentlyViewed, setRecentlyViewed] = useState(() => {
+    const saved = localStorage.getItem("steavkicks_recently_viewed");
+    return saved ? JSON.parse(saved) : [];
+  });
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -141,15 +148,67 @@ export function StoreProvider({ children }) {
     localStorage.removeItem("steavkicks_cart_token");
   };
 
+  useEffect(() => {
+    localStorage.setItem("steavkicks_wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  useEffect(() => {
+    localStorage.setItem("steavkicks_recently_viewed", JSON.stringify(recentlyViewed));
+  }, [recentlyViewed]);
+
+  const addRecentlyViewed = useCallback((id) => {
+    setRecentlyViewed((prev) => {
+      const filtered = prev.filter(item => item !== id);
+      return [id, ...filtered].slice(0, 8); // Keep last 8
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!user || !isApiEnabled()) return;
+    const token = localStorage.getItem("steavkicks_token");
+    if (!token) return;
+
+    let cancelled = false;
+    fetchWishlist(token)
+      .then((items) => {
+        if (!cancelled && items) {
+          const ids = items.map((item) => item.id);
+          setWishlist(ids);
+        }
+      })
+      .catch(() => {});
+
+    return () => { cancelled = true; };
+  }, [user]);
+
   const toggleWishlist = (id) => {
-    setWishlist((items) =>
-      items.includes(id) ? items.filter((item) => item !== id) : [...items, id]
-    );
+    setWishlist((items) => {
+      const removing = items.includes(id);
+      const next = removing ? items.filter((item) => item !== id) : [...items, id];
+
+      if (user && isApiEnabled()) {
+        const token = localStorage.getItem("steavkicks_token");
+        if (token) {
+          if (removing) {
+            removeFromWishlistApi(token, id).catch(() => {});
+          } else {
+            addToWishlistApi(token, id).catch(() => {});
+          }
+        }
+      }
+
+      return next;
+    });
   };
 
   const wishlistProducts = useMemo(
     () => products.filter((product) => wishlist.includes(product.id)),
     [products, wishlist]
+  );
+
+  const recentlyViewedProducts = useMemo(
+    () => recentlyViewed.map(id => products.find(p => p.id === id)).filter(Boolean),
+    [products, recentlyViewed]
   );
 
   const featuredProducts = useMemo(
@@ -202,6 +261,8 @@ export function StoreProvider({ children }) {
     wishlistCount: wishlist.length,
     wishlistProducts,
     toggleWishlist,
+    recentlyViewedProducts,
+    addRecentlyViewed,
     searchOpen,
     setSearchOpen,
     menuOpen,

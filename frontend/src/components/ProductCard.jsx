@@ -9,7 +9,8 @@ export default function ProductCard({ product, compact = false }) {
   return (
     <article className={`product-card ${compact ? "compact" : ""}`}>
       <div className="product-media">
-        {product.badge && <span className="product-badge">{product.badge}</span>}
+        {product.sale_price && <span className="product-badge" style={{ background: "var(--primary-color)", color: "white" }}>Sale</span>}
+        {!product.sale_price && product.badge && <span className="product-badge">{product.badge}</span>}
         <Link to={`/product/${product.slug}`}>
           <img src={product.image} alt={product.name} />
         </Link>
@@ -31,7 +32,16 @@ export default function ProductCard({ product, compact = false }) {
       </div>
       <Link to={`/product/${product.slug}`}>
         <h3>{product.name}</h3>
-        <p>${product.price.toFixed(2)}</p>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          {product.sale_price ? (
+            <>
+              <p>${product.sale_price.toFixed(2)}</p>
+              <p style={{ textDecoration: "line-through", color: "var(--text-light)" }}>${product.price.toFixed(2)}</p>
+            </>
+          ) : (
+            <p>${product.price.toFixed(2)}</p>
+          )}
+        </div>
       </Link>
     </article>
   );

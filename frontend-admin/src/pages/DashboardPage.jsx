@@ -14,7 +14,7 @@ import { useAdmin } from "../context/AdminContext";
 import { formatCurrency, formatDate } from "../utils/helpers";
 
 export default function DashboardPage() {
-  const { products, orders, mediaItems, loading, message, error } = useAdmin();
+  const { products, orders, mediaItems, brands, categories, customers, reviews, loading, message, error } = useAdmin();
 
   const stats = useMemo(() => {
     const revenue = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
@@ -87,8 +87,8 @@ export default function DashboardPage() {
                 <strong>{formatCurrency(stats.revenue)}</strong>
               </div>
               <div className="insight-tile">
-                <span>Unit Sold</span>
-                <strong>{orders.reduce((sum, order) => sum + Number(order.items_count || 0), 0)}</strong>
+                <span>Customers</span>
+                <strong>{customers?.length || 0}</strong>
               </div>
               <div className="insight-tile">
                 <span>Avg Price</span>
@@ -101,8 +101,8 @@ export default function DashboardPage() {
                 </strong>
               </div>
               <div className="insight-tile">
-                <span>Featured</span>
-                <strong>{stats.featured}</strong>
+                <span>Brands</span>
+                <strong>{brands?.length || 0}</strong>
               </div>
             </article>
           </div>
